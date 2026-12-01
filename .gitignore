@@ -1,0 +1,6 @@
+node_modules/
+.env
+.env.local
+.DS_Store
+*.log
+AI_Prompt_Engineering_DeFi_Projects.pdf
