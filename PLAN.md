@@ -21,7 +21,7 @@ Construire une application DeFi en lecture seule permettant a un emprunteur d'ex
 
 ## 2. Repartition du travail en 4 parties
 
-### Partie 1 - Membre 1 : Smart Contract & Environnement Blockchain
+### Partie 1 - Daphnee : Smart Contract & Environnement Blockchain
 - **Branche** : `feat/contract-position`
 - **Responsabilites** :
   - Ecrire `contracts/BorrowingPosition.sol` (Solidity `0.8.24`) :
@@ -33,7 +33,7 @@ Construire une application DeFi en lecture seule permettant a un emprunteur d'ex
     - Contrat de recuperation (dette nulle) : `(2, 0, 80)`.
   - Fournir l'ABI, les commandes de deploiement et les preuves de tests de revert du constructeur.
 
-### Partie 2 - Membre 2 : Backend API & Logique de calcul
+### Partie 2 - Paul : Backend API & Logique de calcul
 - **Branche** : `feat/backend-api`
 - **Responsabilites** :
   - Initialiser le projet Node.js 24 LTS (`package.json`, `viem@2`, `.env.example`).
@@ -45,7 +45,7 @@ Construire une application DeFi en lecture seule permettant a un emprunteur d'ex
     - `GET /api/risk?price=...` (ou `POST /api/risk`) : calcule le risque a partir du snapshot ou du prix fourni.
     - Gestion propre des erreurs RPC (HTTP `503`, JSON clair).
 
-### Partie 3 - Membre 3 : Frontend Dashboard
+### Partie 3 - Maxime : Frontend Dashboard
 - **Branche** : `feat/frontend-dashboard`
 - **Responsabilites** :
   - Construire l'interface web (`index.html`, CSS, JS) sans emoji/smiley.
