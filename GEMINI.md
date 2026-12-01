@@ -23,10 +23,10 @@ Ce fichier definit les regles obligatoires pour tous les membres du groupe et po
 ## 4. Regles Git et Pull Requests (PR)
 - **Ne jamais pousser directement sur `main`**.
 - Creer une branche par fonctionnalite ou par membre :
-  - `feat/contract-...` (Membre 1 - Smart Contract)
-  - `feat/backend-...` (Membre 2 - Backend API)
-  - `feat/frontend-...` (Membre 3 - Frontend)
-  - `feat/tests-docs-...` (Membre 4 / Augustin - Tests, Securite, Docs)
+  - `feat/contract-...` (Partie 1 - Daphnee : Smart Contract)
+  - `feat/backend-...` (Partie 2 - Paul : Backend API)
+  - `feat/frontend-...` (Partie 3 - Maxime : Frontend)
+  - `feat/tests-docs-...` (Partie 4 - Augustin : Tests, Securite, Docs)
 - **Format des commits** : clair, concis, sans emoji (ex. `feat(backend): add integer-based risk calculation`).
 - **Pull Requests** :
   - Chaque PR doit concerner une seule responsabilite.
