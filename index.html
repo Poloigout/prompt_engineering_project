@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Borrowing Risk Dashboard</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #59636e;
+      --accent: #0969da;
+      --accent-hover: #0550ae;
+      --safe-bg: #dafbe1;
+      --safe-text: #116329;
+      --safe-border: #82e596;
+      --warn-bg: #fff8c5;
+      --warn-text: #7d4e00;
+      --warn-border: #e3b341;
+      --danger-bg: #ffebe9;
+      --danger-text: #cf222e;
+      --danger-border: #ff8182;
+      --neutral-bg: #eaeef2;
+      --neutral-text: #424a53;
+      --neutral-border: #afb8c1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 32px auto;
+      padding: 0 20px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.65rem;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 720px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .source-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--neutral-bg);
+      color: var(--neutral-text);
+      border: 1px solid var(--neutral-border);
+    }
+
+    .source-tag.scenario {
+      background: #ddf4ff;
+      color: #0550ae;
+      border-color: #80ccff;
+    }
+
+    dl {
+      margin: 0;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      row-gap: 10px;
+      column-gap: 12px;
+      font-size: 0.93rem;
+    }
+
+    dt {
+      color: var(--muted);
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      word-break: break-all;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--bg);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 0.82rem;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="text"]:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+    }
+
+    .alert-error {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    .alert-info {
+      background: var(--neutral-bg);
+      color: var(--neutral-text);
+      border-color: var(--neutral-border);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .results-card {
+      margin-top: 20px;
+    }
+
+    .status-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--neutral-border);
+      background: var(--neutral-bg);
+      color: var(--neutral-text);
+      margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .status-banner.above {
+      background: var(--safe-bg);
+      color: var(--safe-text);
+      border-color: var(--safe-border);
+    }
+
+    .status-banner.boundary {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .status-banner.below {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    .status-banner.nodebt {
+      background: var(--neutral-bg);
+      color: var(--neutral-text);
+      border-color: var(--neutral-border);
+    }
+
+    .status-label {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-box {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      background: var(--bg);
+    }
+
+    .metric-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .footnote {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div>
+        <h1>Borrowing Risk Dashboard</h1>
+        <p class="subtitle">Evaluate liquidation risk on a fixed on-chain block snapshot using a hypothetical collateral price.</p>
+      </div>
+      <button id="reloadBtn" class="btn btn-primary" type="button">Load position</button>
+    </header>
+
+    <div id="rpcAlert" class="alert alert-error hidden" role="alert" aria-live="assertive">
+      <span id="rpcAlertText">Position unavailable. Check that the backend and local node are running.</span>
+      <button id="retryBtn" class="btn btn-sm" type="button" style="margin-left: 10px;">Retry</button>
+    </div>
+
+    <div id="loadingBanner" class="alert alert-info hidden" aria-live="polite">
+      Loading on-chain position snapshot...
+    </div>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="position-heading">
+        <div class="card-header">
+          <h2 id="position-heading" class="card-title">Recorded Position</h2>
+          <span class="source-tag">On-chain data</span>
+        </div>
+        <dl>
+          <dt>Network / Chain ID</dt>
+          <dd id="metaNetwork">--</dd>
+          <dt>Block number</dt>
+          <dd id="metaBlock">--</dd>
+          <dt>Contract address</dt>
+          <dd id="metaAddress" class="mono">--</dd>
+          <dt>Collateral quantity</dt>
+          <dd id="posQuantity">--</dd>
+          <dt>Recorded debt</dt>
+          <dd id="posDebt">--</dd>
+          <dt>Liquidation threshold</dt>
+          <dd id="posThreshold">--</dd>
+        </dl>
+      </section>
+
+      <section class="card" aria-labelledby="scenario-heading">
+        <div class="card-header">
+          <h2 id="scenario-heading" class="card-title">Hypothetical Price</h2>
+          <span class="source-tag scenario">User scenario</span>
+        </div>
+        <form id="scenarioForm" novalidate>
+          <div class="form-group">
+            <label for="priceInput">Scenario collateral price (USD)</label>
+            <div class="input-row">
+              <input id="priceInput" name="price" type="text" inputmode="decimal" placeholder="e.g. 750.00" autocomplete="off">
+              <button class="btn btn-primary" type="submit">Evaluate</button>
+            </div>
+            <div class="presets" aria-label="Quick scenario prices">
+              <button type="button" class="btn btn-sm preset-btn" data-price="800.00">$800.00</button>
+              <button type="button" class="btn btn-sm preset-btn" data-price="750.00">$750.00</button>
+              <button type="button" class="btn btn-sm preset-btn" data-price="749.99">$749.99</button>
+            </div>
+          </div>
+          <div id="inputError" class="alert alert-error hidden" role="alert" aria-live="polite"></div>
+          <p class="footnote">Changing the scenario price keeps the collateral, debt, threshold, and source block fixed.</p>
+        </form>
+      </section>
+    </div>
+
+    <section class="card results-card" aria-labelledby="results-heading">
+      <div class="card-header">
+        <h2 id="results-heading" class="card-title">Risk Assessment</h2>
+        <span id="scenarioMeta" class="source-tag scenario">No scenario evaluated</span>
+      </div>
+
+      <div id="statusBanner" class="status-banner" aria-live="polite">
+        <span class="status-label" id="statusLabel">Waiting for position and scenario price</span>
+        <span id="statusDetail" class="mono"></span>
+      </div>
+
+      <div class="metrics">
+        <div class="metric-box">
+          <div class="metric-label">Adjusted collateral value</div>
+          <div class="metric-value" id="metricAdjusted">--</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Health factor</div>
+          <div class="metric-value" id="metricHealth">--</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Liquidation boundary price</div>
+          <div class="metric-value" id="metricBoundary">--</div>
+        </div>
+      </div>
+
+      <p class="footnote">
+        Status is determined from exact unrounded integer values before rounding the displayed health factor to two decimal places.
+      </p>
+    </section>
+  </main>
+
+  <script type="module">
+    const reloadBtn = document.querySelector('#reloadBtn');
+    const retryBtn = document.querySelector('#retryBtn');
+    const rpcAlert = document.querySelector('#rpcAlert');
+    const rpcAlertText = document.querySelector('#rpcAlertText');
+    const loadingBanner = document.querySelector('#loadingBanner');
+
+    const metaNetwork = document.querySelector('#metaNetwork');
+    const metaBlock = document.querySelector('#metaBlock');
+    const metaAddress = document.querySelector('#metaAddress');
+    const posQuantity = document.querySelector('#posQuantity');
+    const posDebt = document.querySelector('#posDebt');
+    const posThreshold = document.querySelector('#posThreshold');
+
+    const scenarioForm = document.querySelector('#scenarioForm');
+    const priceInput = document.querySelector('#priceInput');
+    const inputError = document.querySelector('#inputError');
+    const scenarioMeta = document.querySelector('#scenarioMeta');
+
+    const statusBanner = document.querySelector('#statusBanner');
+    const statusLabel = document.querySelector('#statusLabel');
+    const statusDetail = document.querySelector('#statusDetail');
+    const metricAdjusted = document.querySelector('#metricAdjusted');
+    const metricHealth = document.querySelector('#metricHealth');
+    const metricBoundary = document.querySelector('#metricBoundary');
+
+    let currentSnapshot = null;
+
+    function formatUsd(amount) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(amount);
+    }
+
+    function parsePriceToCents(raw) {
+      const trimmed = raw.trim();
+      if (!/^\d+(\.\d{1,2})?$/.test(trimmed)) {
+        return null;
+      }
+      const [wholePart, fracPart = ''] = trimmed.split('.');
+      const cents = BigInt(wholePart) * 100n + BigInt(fracPart.padEnd(2, '0'));
+      if (cents <= 0n) {
+        return null;
+      }
+      return cents;
+    }
+
+    function clearRiskOutput(message = 'Waiting for scenario price') {
+      statusBanner.className = 'status-banner';
+      statusLabel.textContent = message;
+      statusDetail.textContent = '';
+      metricAdjusted.textContent = '--';
+      metricHealth.textContent = '--';
+      metricBoundary.textContent = '--';
+      scenarioMeta.textContent = 'No scenario evaluated';
+    }
+
+    function clearPositionDisplay() {
+      metaNetwork.textContent = '--';
+      metaBlock.textContent = '--';
+      metaAddress.textContent = '--';
+      posQuantity.textContent = '--';
+      posDebt.textContent = '--';
+      posThreshold.textContent = '--';
+    }
+
+    function evaluateScenario() {
+      inputError.classList.add('hidden');
+      inputError.textContent = '';
+
+      if (!currentSnapshot) {
+        clearRiskOutput('Load an on-chain position first');
+        return;
+      }
+
+      const quantity = BigInt(currentSnapshot.collateralQuantity);
+      const debtCents = BigInt(currentSnapshot.debtCents);
+      const thresholdPercent = BigInt(currentSnapshot.thresholdPercent);
+
+      const priceCents = parsePriceToCents(priceInput.value);
+      if (priceCents === null) {
+        inputError.textContent = 'Please enter a positive scenario price (up to 2 decimal places).';
+        inputError.classList.remove('hidden');
+        clearRiskOutput('Invalid scenario price');
+        return;
+      }
+
+      const priceNumber = Number(priceCents) / 100;
+      scenarioMeta.textContent = `Scenario: ${formatUsd(priceNumber)} on block ${currentSnapshot.block}`;
+
+      const adjustedValue = (Number(quantity) * priceNumber * Number(thresholdPercent)) / 100;
+      metricAdjusted.textContent = formatUsd(adjustedValue);
+
+      if (debtCents === 0n) {
+        statusBanner.className = 'status-banner nodebt';
+        statusLabel.textContent = 'No debt';
+        statusDetail.textContent = 'Debt is $0.00 (division skipped)';
+        metricHealth.textContent = '--';
+        metricBoundary.textContent = '--';
+        return;
+      }
+
+      const lhs = quantity * priceCents * thresholdPercent;
+      const rhs = debtCents * 100n;
+
+      let status = 'At boundary';
+      let cssClass = 'boundary';
+      if (lhs < rhs) {
+        status = 'Below threshold';
+        cssClass = 'below';
+      } else if (lhs > rhs) {
+        status = 'Above threshold';
+        cssClass = 'above';
+      }
+
+      const debtNumber = Number(debtCents) / 100;
+      const healthFactor = adjustedValue / debtNumber;
+      const boundaryPrice = debtNumber / ((Number(quantity) * Number(thresholdPercent)) / 100);
+
+      statusBanner.className = `status-banner ${cssClass}`;
+      statusLabel.textContent = status;
+      statusDetail.textContent = `Block ${currentSnapshot.block} | Exact check before rounding`;
+      metricHealth.textContent = healthFactor.toFixed(2);
+      metricBoundary.textContent = formatUsd(boundaryPrice);
+    }
+
+    async function loadPosition() {
+      rpcAlert.classList.add('hidden');
+      loadingBanner.classList.remove('hidden');
+
+      try {
+        const response = await fetch('/api/position');
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const data = await response.json();
+
+        currentSnapshot = {
+          network: data.network ?? 'Local EVM',
+          chainId: data.chainId,
+          address: data.address,
+          block: String(data.block),
+          collateralQuantity: String(data.collateralQuantity),
+          debtCents: String(data.debtCents),
+          thresholdPercent: String(data.thresholdPercent)
+        };
+
+        metaNetwork.textContent = `${currentSnapshot.network} (Chain ${currentSnapshot.chainId})`;
+        metaBlock.textContent = currentSnapshot.block;
+        metaAddress.textContent = currentSnapshot.address;
+        posQuantity.textContent = `${currentSnapshot.collateralQuantity} tokens`;
+        posDebt.textContent = formatUsd(Number(BigInt(currentSnapshot.debtCents)) / 100);
+        posThreshold.textContent = `${currentSnapshot.thresholdPercent}%`;
+
+        if (priceInput.value.trim() !== '') {
+          evaluateScenario();
+        } else {
+          clearRiskOutput('Position loaded. Enter a scenario price.');
+        }
+      } catch {
+        currentSnapshot = null;
+        clearPositionDisplay();
+        clearRiskOutput('Position unavailable');
+        rpcAlertText.textContent = 'Position unavailable. Check that the backend API and blockchain node are running.';
+        rpcAlert.classList.remove('hidden');
+      } finally {
+        loadingBanner.classList.add('hidden');
+      }
+    }
+
+    reloadBtn.addEventListener('click', loadPosition);
+    retryBtn.addEventListener('click', loadPosition);
+
+    scenarioForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      evaluateScenario();
+    });
+
+    document.querySelectorAll('.preset-btn').forEach((button) => {
+      button.addEventListener('click', () => {
+        priceInput.value = button.dataset.price;
+        evaluateScenario();
+      });
+    });
+
+    loadPosition();
+  </script>
+</body>
+</html>
