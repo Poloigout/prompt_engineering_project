@@ -6,25 +6,24 @@
   <title>Borrowing Risk Dashboard</title>
   <style>
     :root {
-      --bg: #f6f8fa;
-      --surface: #ffffff;
-      --border: #d0d7de;
-      --text: #1f2328;
-      --muted: #59636e;
-      --accent: #0969da;
-      --accent-hover: #0550ae;
-      --safe-bg: #dafbe1;
-      --safe-text: #116329;
-      --safe-border: #82e596;
-      --warn-bg: #fff8c5;
-      --warn-text: #7d4e00;
-      --warn-border: #e3b341;
-      --danger-bg: #ffebe9;
-      --danger-text: #cf222e;
-      --danger-border: #ff8182;
-      --neutral-bg: #eaeef2;
-      --neutral-text: #424a53;
-      --neutral-border: #afb8c1;
+      --bg: #0c0d10;
+      --surface: #15171c;
+      --surface-2: #1c1f26;
+      --border: #252932;
+      --border-strong: #323744;
+      --text: #f5f7fa;
+      --muted: #8d95a5;
+      --mint: #7bd896;
+      --mint-bg: rgba(123, 216, 150, 0.14);
+      --gold: #f4d059;
+      --gold-bg: rgba(244, 208, 89, 0.14);
+      --purple: #9d7bf4;
+      --purple-bg: rgba(157, 123, 244, 0.16);
+      --red: #f26d6d;
+      --red-bg: rgba(242, 109, 109, 0.15);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
     }
 
     * {
@@ -36,413 +35,698 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 880px;
-      margin: 32px auto;
+    .app {
+      max-width: 1040px;
+      margin: 28px auto 48px;
       padding: 0 20px;
-    }
-
-    header {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-    }
-
-    h1 {
-      margin: 0 0 4px 0;
-      font-size: 1.65rem;
-      font-weight: 600;
-    }
-
-    .subtitle {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-
-    @media (max-width: 720px) {
-      .grid {
-        grid-template-columns: 1fr;
-      }
+      flex-direction: column;
+      gap: 18px;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 20px;
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
     }
 
-    .card-header {
+    /* Top Header Bar */
+    .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding: 18px 24px;
+    }
+
+    .identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--gold));
+      color: #0c0d10;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: grid;
+      place-items: center;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .identity h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .identity-sub {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      display: inline-block;
+    }
+
+    .dot.live {
+      background: var(--mint);
+    }
+
+    .dot.error {
+      background: var(--red);
+    }
+
+    .top-kpis {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      font-size: 1.18rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: #242833;
+      border-color: #424859;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: #0c0d10;
+      border-color: var(--text);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #e2e6ee;
+      border-color: #e2e6ee;
+    }
+
+    .btn-pill {
+      padding: 7px 14px;
+      font-size: 0.82rem;
+    }
+
+    .btn-pill.active {
+      background: var(--purple-bg);
+      border-color: var(--purple);
+      color: var(--text);
+    }
+
+    /* Alerts */
+    .alert {
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .alert-error {
+      background: var(--red-bg);
+      border: 1px solid rgba(242, 109, 109, 0.45);
+      color: #ffd5d5;
+    }
+
+    .alert-info {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Middle Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 780px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .token-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .token-icon.gold {
+      background: var(--gold-bg);
+      color: var(--gold);
+      border: 1px solid rgba(244, 208, 89, 0.4);
+    }
+
+    .token-icon.purple {
+      background: var(--purple-bg);
+      color: var(--purple);
+      border: 1px solid rgba(157, 123, 244, 0.45);
     }
 
     .card-title {
       margin: 0;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 600;
     }
 
-    .source-tag {
-      font-size: 0.75rem;
+    .card-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .pill-badge {
+      font-size: 0.78rem;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 2px 8px;
-      border-radius: 4px;
-      background: var(--neutral-bg);
-      color: var(--neutral-text);
-      border: 1px solid var(--neutral-border);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      white-space: nowrap;
     }
 
-    .source-tag.scenario {
-      background: #ddf4ff;
-      color: #0550ae;
-      border-color: #80ccff;
+    .pill-badge.mint {
+      background: var(--mint-bg);
+      border-color: rgba(123, 216, 150, 0.4);
+      color: var(--mint);
     }
 
-    dl {
+    .pill-badge.gold {
+      background: var(--gold-bg);
+      border-color: rgba(244, 208, 89, 0.45);
+      color: var(--gold);
+    }
+
+    .pill-badge.red {
+      background: var(--red-bg);
+      border-color: rgba(242, 109, 109, 0.45);
+      color: var(--red);
+    }
+
+    .pill-badge.purple {
+      background: var(--purple-bg);
+      border-color: rgba(157, 123, 244, 0.45);
+      color: #c7b4ff;
+    }
+
+    .big-figure {
+      font-size: 1.85rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 16px;
+    }
+
+    .meta-list {
       margin: 0;
       display: grid;
       grid-template-columns: 1fr auto;
       row-gap: 10px;
       column-gap: 12px;
-      font-size: 0.93rem;
+      font-size: 0.86rem;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
     }
 
-    dt {
+    .meta-list dt {
       color: var(--muted);
     }
 
-    dd {
+    .meta-list dd {
       margin: 0;
-      font-weight: 600;
+      font-weight: 500;
       text-align: right;
       font-variant-numeric: tabular-nums;
-      word-break: break-all;
     }
 
     .mono {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.85rem;
-    }
-
-    .btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 6px;
-      font-size: 0.9rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
-
-    .btn:hover {
-      background: var(--bg);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-
-    .btn-sm {
-      padding: 4px 10px;
       font-size: 0.82rem;
     }
 
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.9rem;
-      font-weight: 500;
-      margin-bottom: 6px;
-    }
-
-    .input-row {
-      display: flex;
+    .addr-wrap {
+      display: inline-flex;
+      align-items: center;
       gap: 8px;
     }
 
-    input[type="text"] {
-      flex: 1;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+      padding: 2px 8px;
       border-radius: 6px;
-      font-size: 0.95rem;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--muted);
+    }
+
+    /* Scenario Controls */
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .price-field {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 0 16px;
+    }
+
+    .price-field:focus-within {
+      border-color: var(--purple);
+    }
+
+    .price-prefix {
+      color: var(--muted);
+      font-weight: 600;
+      margin-right: 6px;
+    }
+
+    .price-field input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 10px 0;
+      outline: none;
       font-variant-numeric: tabular-nums;
     }
 
-    input[type="text"]:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
+    .slider-wrap {
+      margin: 14px 0 16px;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--purple);
+      cursor: pointer;
     }
 
     .presets {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-top: 8px;
+      margin-bottom: 12px;
     }
 
-    .alert {
-      padding: 12px 14px;
-      border-radius: 6px;
-      font-size: 0.9rem;
-      margin-bottom: 16px;
-      border: 1px solid transparent;
+    .helper-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 8px 0 0;
     }
 
-    .alert-error {
-      background: var(--danger-bg);
-      color: var(--danger-text);
-      border-color: var(--danger-border);
-    }
-
-    .alert-info {
-      background: var(--neutral-bg);
-      color: var(--neutral-text);
-      border-color: var(--neutral-border);
-    }
-
-    .hidden {
-      display: none;
-    }
-
-    .results-card {
-      margin-top: 20px;
-    }
-
-    .status-banner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 16px;
-      border-radius: 6px;
-      border: 1px solid var(--neutral-border);
-      background: var(--neutral-bg);
-      color: var(--neutral-text);
-      margin-bottom: 18px;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .status-banner.above {
-      background: var(--safe-bg);
-      color: var(--safe-text);
-      border-color: var(--safe-border);
-    }
-
-    .status-banner.boundary {
-      background: var(--warn-bg);
-      color: var(--warn-text);
-      border-color: var(--warn-border);
-    }
-
-    .status-banner.below {
-      background: var(--danger-bg);
-      color: var(--danger-text);
-      border-color: var(--danger-border);
-    }
-
-    .status-banner.nodebt {
-      background: var(--neutral-bg);
-      color: var(--neutral-text);
-      border-color: var(--neutral-border);
-    }
-
-    .status-label {
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-
-    .metrics {
+    /* Bottom Risk Overview Card */
+    .metrics-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 14px;
+      margin-bottom: 20px;
     }
 
-    @media (max-width: 600px) {
-      .metrics {
+    @media (max-width: 640px) {
+      .metrics-row {
         grid-template-columns: 1fr;
       }
     }
 
-    .metric-box {
+    .metric-tile {
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 14px;
-      background: var(--bg);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
     }
 
-    .metric-label {
-      font-size: 0.82rem;
+    .metric-tile-label {
+      font-size: 0.8rem;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
-    .metric-value {
-      font-size: 1.25rem;
-      font-weight: 700;
+    .metric-tile-value {
+      font-size: 1.35rem;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
 
-    .footnote {
-      margin-top: 14px;
+    .chart-box {
+      background: #101216;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      position: relative;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
       font-size: 0.82rem;
       color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    svg.risk-chart {
+      width: 100%;
+      height: 210px;
+      display: block;
+    }
+
+    .bar-hit {
+      cursor: pointer;
+    }
+
+    .bar-hit:hover rect {
+      opacity: 1;
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <header>
-      <div>
-        <h1>Borrowing Risk Dashboard</h1>
-        <p class="subtitle">Evaluate liquidation risk on a fixed on-chain block snapshot using a hypothetical collateral price.</p>
+  <main class="app">
+    <!-- Top Banking / Blockchain Header -->
+    <header class="card topbar">
+      <div class="identity">
+        <div class="avatar" aria-hidden="true">BR</div>
+        <div>
+          <h1>Borrowing Risk</h1>
+          <div class="identity-sub">
+            <span id="connDot" class="dot"></span>
+            <span id="connText">Connecting to node...</span>
+          </div>
+        </div>
       </div>
-      <button id="reloadBtn" class="btn btn-primary" type="button">Load position</button>
+
+      <div class="top-kpis">
+        <div class="kpi-item">
+          <span class="kpi-label">Collateral</span>
+          <span class="kpi-val" id="kpiCollateral">--</span>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-label">Recorded Debt</span>
+          <span class="kpi-val" id="kpiDebt">--</span>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-label">Liquidation Price</span>
+          <span class="kpi-val" id="kpiBoundary">--</span>
+        </div>
+        <button id="reloadBtn" class="btn btn-primary" type="button">Load position</button>
+      </div>
     </header>
 
+    <!-- Network / Loading Alerts -->
     <div id="rpcAlert" class="alert alert-error hidden" role="alert" aria-live="assertive">
-      <span id="rpcAlertText">Position unavailable. Check that the backend and local node are running.</span>
-      <button id="retryBtn" class="btn btn-sm" type="button" style="margin-left: 10px;">Retry</button>
+      <span id="rpcAlertText">Position unavailable. Check that the backend API and local Anvil node are running.</span>
+      <button id="retryBtn" class="btn btn-pill" type="button">Retry</button>
     </div>
 
     <div id="loadingBanner" class="alert alert-info hidden" aria-live="polite">
-      Loading on-chain position snapshot...
+      <span>Reading on-chain position snapshot...</span>
     </div>
 
-    <div class="grid">
-      <section class="card" aria-labelledby="position-heading">
-        <div class="card-header">
-          <h2 id="position-heading" class="card-title">Recorded Position</h2>
-          <span class="source-tag">On-chain data</span>
+    <!-- Middle 2-Column Cards -->
+    <div class="grid-2">
+      <!-- Left: On-chain Data -->
+      <section class="card" aria-labelledby="pos-heading">
+        <div class="card-head">
+          <div class="card-brand">
+            <div class="token-icon gold" aria-hidden="true">COL</div>
+            <div>
+              <h2 id="pos-heading" class="card-title">Recorded Position</h2>
+              <div class="card-sub">On-chain snapshot</div>
+            </div>
+          </div>
+          <span id="thresholdPill" class="pill-badge mint">--% Threshold</span>
         </div>
-        <dl>
-          <dt>Network / Chain ID</dt>
+
+        <div class="big-figure" id="posHeadline">--</div>
+
+        <dl class="meta-list">
+          <dt>Network</dt>
           <dd id="metaNetwork">--</dd>
           <dt>Block number</dt>
           <dd id="metaBlock">--</dd>
-          <dt>Contract address</dt>
-          <dd id="metaAddress" class="mono">--</dd>
-          <dt>Collateral quantity</dt>
-          <dd id="posQuantity">--</dd>
+          <dt>Contract</dt>
+          <dd>
+            <span class="addr-wrap">
+              <span id="metaAddress" class="mono">--</span>
+              <button id="copyAddrBtn" class="btn-ghost hidden" type="button">Copy</button>
+            </span>
+          </dd>
           <dt>Recorded debt</dt>
           <dd id="posDebt">--</dd>
-          <dt>Liquidation threshold</dt>
-          <dd id="posThreshold">--</dd>
         </dl>
       </section>
 
+      <!-- Right: User Scenario -->
       <section class="card" aria-labelledby="scenario-heading">
-        <div class="card-header">
-          <h2 id="scenario-heading" class="card-title">Hypothetical Price</h2>
-          <span class="source-tag scenario">User scenario</span>
-        </div>
-        <form id="scenarioForm" novalidate>
-          <div class="form-group">
-            <label for="priceInput">Scenario collateral price (USD)</label>
-            <div class="input-row">
-              <input id="priceInput" name="price" type="text" inputmode="decimal" placeholder="e.g. 750.00" autocomplete="off">
-              <button class="btn btn-primary" type="submit">Evaluate</button>
-            </div>
-            <div class="presets" aria-label="Quick scenario prices">
-              <button type="button" class="btn btn-sm preset-btn" data-price="800.00">$800.00</button>
-              <button type="button" class="btn btn-sm preset-btn" data-price="750.00">$750.00</button>
-              <button type="button" class="btn btn-sm preset-btn" data-price="749.99">$749.99</button>
+        <div class="card-head">
+          <div class="card-brand">
+            <div class="token-icon purple" aria-hidden="true">USD</div>
+            <div>
+              <h2 id="scenario-heading" class="card-title">Hypothetical Price</h2>
+              <div class="card-sub">User scenario (same block)</div>
             </div>
           </div>
+          <span id="scenarioBlockPill" class="pill-badge purple">Block --</span>
+        </div>
+
+        <form id="scenarioForm" novalidate>
+          <div class="input-group">
+            <div class="price-field">
+              <span class="price-prefix">$</span>
+              <input id="priceInput" name="price" type="text" inputmode="decimal" placeholder="750.00" autocomplete="off" aria-label="Scenario collateral price in USD">
+            </div>
+            <button class="btn btn-primary" type="submit">Evaluate</button>
+          </div>
+
+          <div class="presets" aria-label="Quick scenario prices">
+            <button type="button" class="btn btn-pill preset-btn" data-price="900.00">$900.00</button>
+            <button type="button" class="btn btn-pill preset-btn" data-price="750.00">$750.00</button>
+            <button type="button" class="btn btn-pill preset-btn" data-price="749.99">$749.99</button>
+            <button type="button" class="btn btn-pill preset-btn" data-price="600.00">$600.00</button>
+          </div>
+
+          <div class="slider-wrap">
+            <div class="slider-labels">
+              <span>$400</span>
+              <span>Drag to simulate price</span>
+              <span>$1,100</span>
+            </div>
+            <input id="priceSlider" type="range" min="400" max="1100" step="1" value="750" aria-label="Simulate collateral price">
+          </div>
+
           <div id="inputError" class="alert alert-error hidden" role="alert" aria-live="polite"></div>
-          <p class="footnote">Changing the scenario price keeps the collateral, debt, threshold, and source block fixed.</p>
+
+          <p class="helper-note">
+            Changing the scenario price keeps collateral, debt, threshold, and source block fixed.
+          </p>
         </form>
       </section>
     </div>
 
-    <section class="card results-card" aria-labelledby="results-heading">
-      <div class="card-header">
-        <h2 id="results-heading" class="card-title">Risk Assessment</h2>
-        <span id="scenarioMeta" class="source-tag scenario">No scenario evaluated</span>
-      </div>
-
-      <div id="statusBanner" class="status-banner" aria-live="polite">
-        <span class="status-label" id="statusLabel">Waiting for position and scenario price</span>
-        <span id="statusDetail" class="mono"></span>
-      </div>
-
-      <div class="metrics">
-        <div class="metric-box">
-          <div class="metric-label">Adjusted collateral value</div>
-          <div class="metric-value" id="metricAdjusted">--</div>
+    <!-- Bottom Risk Overview & Chart Card -->
+    <section class="card" aria-labelledby="risk-heading">
+      <div class="card-head">
+        <div class="card-brand">
+          <div class="token-icon purple" aria-hidden="true">HF</div>
+          <div>
+            <h2 id="risk-heading" class="card-title">Risk Assessment</h2>
+            <div class="card-sub" id="statusSub">Enter a scenario price to evaluate liquidation risk</div>
+          </div>
         </div>
-        <div class="metric-box">
-          <div class="metric-label">Health factor</div>
-          <div class="metric-value" id="metricHealth">--</div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-label">Liquidation boundary price</div>
-          <div class="metric-value" id="metricBoundary">--</div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span id="statusBadge" class="pill-badge" aria-live="polite">Waiting</span>
+          <button id="clearBtn" class="btn btn-pill" type="button">Reset</button>
         </div>
       </div>
 
-      <p class="footnote">
-        Status is determined from exact unrounded integer values before rounding the displayed health factor to two decimal places.
-      </p>
+      <div class="metrics-row">
+        <div class="metric-tile">
+          <div class="metric-tile-label">Adjusted collateral value</div>
+          <div class="metric-tile-value" id="metricAdjusted">--</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-tile-label">Health factor (2 decimals)</div>
+          <div class="metric-tile-value" id="metricHealth">--</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-tile-label">Liquidation boundary price</div>
+          <div class="metric-tile-value" id="metricBoundary">--</div>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-header">
+          <span>Health factor across scenario prices (click any bar to test)</span>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="swatch" style="background:var(--gold)"></span>Above / At boundary</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--purple)"></span>Selected price</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--red)"></span>Below threshold</span>
+          </div>
+        </div>
+        <svg id="riskChart" class="risk-chart" viewBox="0 0 920 210" role="img" aria-label="Health factor bar chart across scenario prices"></svg>
+      </div>
     </section>
   </main>
 
   <script type="module">
     const reloadBtn = document.querySelector('#reloadBtn');
     const retryBtn = document.querySelector('#retryBtn');
+    const clearBtn = document.querySelector('#clearBtn');
+    const copyAddrBtn = document.querySelector('#copyAddrBtn');
+
+    const connDot = document.querySelector('#connDot');
+    const connText = document.querySelector('#connText');
     const rpcAlert = document.querySelector('#rpcAlert');
     const rpcAlertText = document.querySelector('#rpcAlertText');
     const loadingBanner = document.querySelector('#loadingBanner');
 
+    const kpiCollateral = document.querySelector('#kpiCollateral');
+    const kpiDebt = document.querySelector('#kpiDebt');
+    const kpiBoundary = document.querySelector('#kpiBoundary');
+
+    const thresholdPill = document.querySelector('#thresholdPill');
+    const posHeadline = document.querySelector('#posHeadline');
     const metaNetwork = document.querySelector('#metaNetwork');
     const metaBlock = document.querySelector('#metaBlock');
     const metaAddress = document.querySelector('#metaAddress');
-    const posQuantity = document.querySelector('#posQuantity');
     const posDebt = document.querySelector('#posDebt');
-    const posThreshold = document.querySelector('#posThreshold');
+    const scenarioBlockPill = document.querySelector('#scenarioBlockPill');
 
     const scenarioForm = document.querySelector('#scenarioForm');
     const priceInput = document.querySelector('#priceInput');
+    const priceSlider = document.querySelector('#priceSlider');
     const inputError = document.querySelector('#inputError');
-    const scenarioMeta = document.querySelector('#scenarioMeta');
 
-    const statusBanner = document.querySelector('#statusBanner');
-    const statusLabel = document.querySelector('#statusLabel');
-    const statusDetail = document.querySelector('#statusDetail');
+    const statusBadge = document.querySelector('#statusBadge');
+    const statusSub = document.querySelector('#statusSub');
     const metricAdjusted = document.querySelector('#metricAdjusted');
     const metricHealth = document.querySelector('#metricHealth');
     const metricBoundary = document.querySelector('#metricBoundary');
+    const riskChart = document.querySelector('#riskChart');
 
     let currentSnapshot = null;
 
@@ -455,39 +739,244 @@
       }).format(amount);
     }
 
+    function shortAddress(addr) {
+      if (!addr || addr.length < 12) return addr || '--';
+      return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
+    }
+
     function parsePriceToCents(raw) {
-      const trimmed = raw.trim();
+      const trimmed = String(raw).trim();
       if (!/^\d+(\.\d{1,2})?$/.test(trimmed)) {
         return null;
       }
       const [wholePart, fracPart = ''] = trimmed.split('.');
       const cents = BigInt(wholePart) * 100n + BigInt(fracPart.padEnd(2, '0'));
-      if (cents <= 0n) {
-        return null;
-      }
-      return cents;
+      return cents > 0n ? cents : null;
     }
 
-    function clearRiskOutput(message = 'Waiting for scenario price') {
-      statusBanner.className = 'status-banner';
-      statusLabel.textContent = message;
-      statusDetail.textContent = '';
+    function computeLocalRisk(snapshot, priceCents) {
+      const quantity = BigInt(snapshot.collateralQuantity);
+      const debtCents = BigInt(snapshot.debtCents);
+      const thresholdPercent = BigInt(snapshot.thresholdPercent);
+
+      const priceNumber = Number(priceCents) / 100;
+      const adjustedValue = (Number(quantity) * priceNumber * Number(thresholdPercent)) / 100;
+
+      if (debtCents === 0n) {
+        return {
+          status: 'No debt',
+          adjustedCollateralUsd: adjustedValue,
+          healthFactor: null,
+          liquidationPriceUsd: null
+        };
+      }
+
+      const lhs = quantity * priceCents * thresholdPercent;
+      const rhs = debtCents * 100n;
+
+      let status = 'At boundary';
+      if (lhs < rhs) status = 'Below threshold';
+      else if (lhs > rhs) status = 'Above threshold';
+
+      const debtNumber = Number(debtCents) / 100;
+      const healthFactor = (adjustedValue / debtNumber).toFixed(2);
+      const liquidationPriceUsd = debtNumber / ((Number(quantity) * Number(thresholdPercent)) / 100);
+
+      return {
+        status,
+        adjustedCollateralUsd: adjustedValue,
+        healthFactor,
+        liquidationPriceUsd
+      };
+    }
+
+    function clearRiskOutput(message = 'Enter a scenario price to evaluate liquidation risk') {
+      statusBadge.className = 'pill-badge';
+      statusBadge.textContent = 'Waiting';
+      statusSub.textContent = message;
       metricAdjusted.textContent = '--';
       metricHealth.textContent = '--';
       metricBoundary.textContent = '--';
-      scenarioMeta.textContent = 'No scenario evaluated';
+      kpiBoundary.textContent = '--';
+      renderChart(null, null);
     }
 
     function clearPositionDisplay() {
+      kpiCollateral.textContent = '--';
+      kpiDebt.textContent = '--';
+      kpiBoundary.textContent = '--';
+      thresholdPill.textContent = '--% Threshold';
+      posHeadline.textContent = '--';
       metaNetwork.textContent = '--';
       metaBlock.textContent = '--';
       metaAddress.textContent = '--';
-      posQuantity.textContent = '--';
       posDebt.textContent = '--';
-      posThreshold.textContent = '--';
+      scenarioBlockPill.textContent = 'Block --';
+      copyAddrBtn.classList.add('hidden');
     }
 
-    function evaluateScenario() {
+    function applyRiskResult(result, priceNumber) {
+      metricAdjusted.textContent = formatUsd(result.adjustedCollateralUsd);
+
+      if (result.status === 'No debt') {
+        statusBadge.className = 'pill-badge';
+        statusBadge.textContent = 'No debt';
+        statusSub.textContent = `Scenario ${formatUsd(priceNumber)} on block ${currentSnapshot.block} | Debt is $0.00 (division skipped)`;
+        metricHealth.textContent = '--';
+        metricBoundary.textContent = '--';
+        kpiBoundary.textContent = '--';
+        renderChart(currentSnapshot, priceNumber);
+        return;
+      }
+
+      const badgeClass =
+        result.status === 'Above threshold'
+          ? 'mint'
+          : result.status === 'At boundary'
+            ? 'gold'
+            : 'red';
+
+      statusBadge.className = `pill-badge ${badgeClass}`;
+      statusBadge.textContent = result.status;
+      statusSub.textContent = `Scenario ${formatUsd(priceNumber)} on block ${currentSnapshot.block} | Exact check before rounding`;
+      metricHealth.textContent = result.healthFactor;
+      metricBoundary.textContent = formatUsd(result.liquidationPriceUsd);
+      kpiBoundary.textContent = formatUsd(result.liquidationPriceUsd);
+
+      renderChart(currentSnapshot, priceNumber);
+    }
+
+    function renderChart(snapshot, activePrice) {
+      riskChart.innerHTML = '';
+      if (!snapshot || BigInt(snapshot.debtCents) === 0n) {
+        const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        txt.setAttribute('x', '460');
+        txt.setAttribute('y', '110');
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('fill', '#8d95a5');
+        txt.setAttribute('font-size', '13');
+        txt.textContent = snapshot ? 'No debt recorded: liquidation chart not applicable.' : 'Load a position to view the liquidation stress curve.';
+        riskChart.appendChild(txt);
+        return;
+      }
+
+      const qty = Number(BigInt(snapshot.collateralQuantity));
+      const debt = Number(BigInt(snapshot.debtCents)) / 100;
+      const thresh = Number(BigInt(snapshot.thresholdPercent));
+      const boundary = debt / ((qty * thresh) / 100);
+
+      const minP = Math.max(10, Math.round(boundary * 0.55));
+      const maxP = Math.round(boundary * 1.45);
+      const count = 21;
+      const step = (maxP - minP) / (count - 1);
+
+      const prices = [];
+      for (let i = 0; i < count; i++) {
+        prices.push(Number((minP + i * step).toFixed(2)));
+      }
+
+      const maxHf = 1.6;
+      const chartTop = 20;
+      const chartBottom = 178;
+      const chartHeight = chartBottom - chartTop;
+      const leftPad = 78;
+      const rightPad = 24;
+      const usableWidth = 920 - leftPad - rightPad;
+      const barWidth = 14;
+
+      // Dashed 1.00 boundary line
+      const yOne = chartBottom - (1 / maxHf) * chartHeight;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', String(leftPad - 8));
+      line.setAttribute('x2', String(920 - rightPad));
+      line.setAttribute('y1', String(yOne));
+      line.setAttribute('y2', String(yOne));
+      line.setAttribute('stroke', '#3a3f4d');
+      line.setAttribute('stroke-dasharray', '5 5');
+      riskChart.appendChild(line);
+
+      // Mint pill on the left for boundary price
+      const pill = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      pill.setAttribute('x', '6');
+      pill.setAttribute('y', String(yOne - 12));
+      pill.setAttribute('width', '62');
+      pill.setAttribute('height', '24');
+      pill.setAttribute('rx', '12');
+      pill.setAttribute('fill', '#7bd896');
+      riskChart.appendChild(pill);
+
+      const pillTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      pillTxt.setAttribute('x', '37');
+      pillTxt.setAttribute('y', String(yOne + 4));
+      pillTxt.setAttribute('text-anchor', 'middle');
+      pillTxt.setAttribute('fill', '#0c0d10');
+      pillTxt.setAttribute('font-size', '11');
+      pillTxt.setAttribute('font-weight', '700');
+      pillTxt.textContent = `$${Math.round(boundary)}`;
+      riskChart.appendChild(pillTxt);
+
+      // Find closest bar to activePrice
+      let closestIdx = -1;
+      if (activePrice !== null) {
+        let bestDist = Infinity;
+        prices.forEach((p, idx) => {
+          const d = Math.abs(p - activePrice);
+          if (d < bestDist) {
+            bestDist = d;
+            closestIdx = idx;
+          }
+        });
+      }
+
+      prices.forEach((p, idx) => {
+        const hf = ((qty * p * thresh) / 100) / debt;
+        const clamped = Math.min(maxHf, Math.max(0.08, hf));
+        const h = (clamped / maxHf) * chartHeight;
+        const x = leftPad + (idx / (count - 1)) * (usableWidth - barWidth);
+        const y = chartBottom - h;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'bar-hit');
+
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', String(x));
+        rect.setAttribute('y', String(y));
+        rect.setAttribute('width', String(barWidth));
+        rect.setAttribute('height', String(h));
+        rect.setAttribute('rx', '7');
+
+        let fill = p < boundary ? '#f26d6d' : '#f4d059';
+        if (idx === closestIdx) fill = '#9d7bf4';
+        rect.setAttribute('fill', fill);
+        rect.setAttribute('opacity', idx === closestIdx ? '1' : '0.82');
+
+        const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+        title.textContent = `${formatUsd(p)} -> Health Factor ${hf.toFixed(2)}`;
+        g.appendChild(title);
+        g.appendChild(rect);
+
+        g.addEventListener('click', () => {
+          priceInput.value = p.toFixed(2);
+          priceSlider.value = String(Math.min(1100, Math.max(400, Math.round(p))));
+          evaluateScenario();
+        });
+
+        riskChart.appendChild(g);
+
+        if (idx % 4 === 0) {
+          const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          lbl.setAttribute('x', String(x + barWidth / 2));
+          lbl.setAttribute('y', '200');
+          lbl.setAttribute('text-anchor', 'middle');
+          lbl.setAttribute('fill', '#8d95a5');
+          lbl.setAttribute('font-size', '11');
+          lbl.textContent = `$${Math.round(p)}`;
+          riskChart.appendChild(lbl);
+        }
+      });
+    }
+
+    async function evaluateScenario() {
       inputError.classList.add('hidden');
       inputError.textContent = '';
 
@@ -495,10 +984,6 @@
         clearRiskOutput('Load an on-chain position first');
         return;
       }
-
-      const quantity = BigInt(currentSnapshot.collateralQuantity);
-      const debtCents = BigInt(currentSnapshot.debtCents);
-      const thresholdPercent = BigInt(currentSnapshot.thresholdPercent);
 
       const priceCents = parsePriceToCents(priceInput.value);
       if (priceCents === null) {
@@ -509,47 +994,46 @@
       }
 
       const priceNumber = Number(priceCents) / 100;
-      scenarioMeta.textContent = `Scenario: ${formatUsd(priceNumber)} on block ${currentSnapshot.block}`;
 
-      const adjustedValue = (Number(quantity) * priceNumber * Number(thresholdPercent)) / 100;
-      metricAdjusted.textContent = formatUsd(adjustedValue);
-
-      if (debtCents === 0n) {
-        statusBanner.className = 'status-banner nodebt';
-        statusLabel.textContent = 'No debt';
-        statusDetail.textContent = 'Debt is $0.00 (division skipped)';
-        metricHealth.textContent = '--';
-        metricBoundary.textContent = '--';
-        return;
+      // Prefer Paul's POST /api/risk on the same snapshot; fall back to exact local BigInt calculation
+      try {
+        const res = await fetch('/api/risk', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            price: priceInput.value.trim(),
+            block: currentSnapshot.block,
+            collateralQuantity: currentSnapshot.collateralQuantity,
+            debtCents: currentSnapshot.debtCents,
+            thresholdPercent: currentSnapshot.thresholdPercent
+          })
+        });
+        if (res.ok) {
+          const payload = await res.json();
+          const r = payload.risk;
+          applyRiskResult({
+            status: r.status,
+            adjustedCollateralUsd: Number(r.adjustedValue ?? r.adjustedCollateralUsd ?? computeLocalRisk(currentSnapshot, priceCents).adjustedCollateralUsd),
+            healthFactor: r.healthFactor,
+            liquidationPriceUsd: r.liquidationPrice !== null && r.liquidationPrice !== undefined
+              ? Number(r.liquidationPrice)
+              : computeLocalRisk(currentSnapshot, priceCents).liquidationPriceUsd
+          }, priceNumber);
+          return;
+        }
+      } catch {
+        // Fallback to exact local BigInt calculation
       }
 
-      const lhs = quantity * priceCents * thresholdPercent;
-      const rhs = debtCents * 100n;
-
-      let status = 'At boundary';
-      let cssClass = 'boundary';
-      if (lhs < rhs) {
-        status = 'Below threshold';
-        cssClass = 'below';
-      } else if (lhs > rhs) {
-        status = 'Above threshold';
-        cssClass = 'above';
-      }
-
-      const debtNumber = Number(debtCents) / 100;
-      const healthFactor = adjustedValue / debtNumber;
-      const boundaryPrice = debtNumber / ((Number(quantity) * Number(thresholdPercent)) / 100);
-
-      statusBanner.className = `status-banner ${cssClass}`;
-      statusLabel.textContent = status;
-      statusDetail.textContent = `Block ${currentSnapshot.block} | Exact check before rounding`;
-      metricHealth.textContent = healthFactor.toFixed(2);
-      metricBoundary.textContent = formatUsd(boundaryPrice);
+      const local = computeLocalRisk(currentSnapshot, priceCents);
+      applyRiskResult(local, priceNumber);
     }
 
     async function loadPosition() {
       rpcAlert.classList.add('hidden');
       loadingBanner.classList.remove('hidden');
+      connDot.className = 'dot';
+      connText.textContent = 'Syncing block snapshot...';
 
       try {
         const response = await fetch('/api/position');
@@ -559,7 +1043,7 @@
         const data = await response.json();
 
         currentSnapshot = {
-          network: data.network ?? 'Local EVM',
+          network: data.network ?? 'Anvil Local',
           chainId: data.chainId,
           address: data.address,
           block: String(data.block),
@@ -568,23 +1052,37 @@
           thresholdPercent: String(data.thresholdPercent)
         };
 
-        metaNetwork.textContent = `${currentSnapshot.network} (Chain ${currentSnapshot.chainId})`;
-        metaBlock.textContent = currentSnapshot.block;
-        metaAddress.textContent = currentSnapshot.address;
-        posQuantity.textContent = `${currentSnapshot.collateralQuantity} tokens`;
-        posDebt.textContent = formatUsd(Number(BigInt(currentSnapshot.debtCents)) / 100);
-        posThreshold.textContent = `${currentSnapshot.thresholdPercent}%`;
+        const debtUsd = Number(BigInt(currentSnapshot.debtCents)) / 100;
+        const qtyStr = `${currentSnapshot.collateralQuantity} Tokens`;
+
+        connDot.className = 'dot live';
+        connText.textContent = `${currentSnapshot.network} (Chain ${currentSnapshot.chainId})`;
+
+        kpiCollateral.textContent = qtyStr;
+        kpiDebt.textContent = formatUsd(debtUsd);
+        thresholdPill.textContent = `${currentSnapshot.thresholdPercent}% Threshold`;
+        posHeadline.textContent = qtyStr;
+        metaNetwork.textContent = `${currentSnapshot.network} (${currentSnapshot.chainId})`;
+        metaBlock.textContent = `#${currentSnapshot.block}`;
+        metaAddress.textContent = shortAddress(currentSnapshot.address);
+        metaAddress.title = currentSnapshot.address;
+        posDebt.textContent = formatUsd(debtUsd);
+        scenarioBlockPill.textContent = `Block #${currentSnapshot.block}`;
+        copyAddrBtn.classList.remove('hidden');
 
         if (priceInput.value.trim() !== '') {
-          evaluateScenario();
+          await evaluateScenario();
         } else {
-          clearRiskOutput('Position loaded. Enter a scenario price.');
+          priceInput.value = '750.00';
+          await evaluateScenario();
         }
       } catch {
         currentSnapshot = null;
+        connDot.className = 'dot error';
+        connText.textContent = 'Node unavailable';
         clearPositionDisplay();
         clearRiskOutput('Position unavailable');
-        rpcAlertText.textContent = 'Position unavailable. Check that the backend API and blockchain node are running.';
+        rpcAlertText.textContent = 'Position unavailable. Check that the backend API and local Anvil node are running.';
         rpcAlert.classList.remove('hidden');
       } finally {
         loadingBanner.classList.add('hidden');
@@ -594,14 +1092,40 @@
     reloadBtn.addEventListener('click', loadPosition);
     retryBtn.addEventListener('click', loadPosition);
 
+    clearBtn.addEventListener('click', () => {
+      priceInput.value = '';
+      inputError.classList.add('hidden');
+      clearRiskOutput('Scenario cleared. Enter a new price.');
+    });
+
+    copyAddrBtn.addEventListener('click', async () => {
+      if (!currentSnapshot?.address) return;
+      try {
+        await navigator.clipboard.writeText(currentSnapshot.address);
+        copyAddrBtn.textContent = 'Copied';
+        setTimeout(() => { copyAddrBtn.textContent = 'Copy'; }, 1200);
+      } catch {
+        // Ignore clipboard errors in non-HTTPS contexts
+      }
+    });
+
     scenarioForm.addEventListener('submit', (event) => {
       event.preventDefault();
       evaluateScenario();
     });
 
+    priceSlider.addEventListener('input', () => {
+      priceInput.value = Number(priceSlider.value).toFixed(2);
+      evaluateScenario();
+    });
+
     document.querySelectorAll('.preset-btn').forEach((button) => {
       button.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+        button.classList.add('active');
         priceInput.value = button.dataset.price;
+        const num = Number(button.dataset.price);
+        if (num >= 400 && num <= 1100) priceSlider.value = String(Math.round(num));
         evaluateScenario();
       });
     });
