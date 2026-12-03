@@ -39,7 +39,7 @@ Browser (index.html)  <-- HTTP -->  Node.js API (server.mjs)  <-- JSON-RPC (viem
    PORT=3000
    RPC_URL=http://127.0.0.1:8545
    CHAIN_ID=31337
-   NETWORK_NAME=Anvil Local
+   NETWORK_NAME="Anvil Local"
    CONTRACT_ADDRESS=0xREPLACE_WITH_DEPLOYED_CONTRACT_ADDRESS
    ```
    Never commit `.env`, private keys, or `node_modules/`.
