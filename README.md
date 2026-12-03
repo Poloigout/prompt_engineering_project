@@ -110,7 +110,3 @@ forge test
 ## 8. Security Review and Packaging
 - AI-assisted security review: [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md).
 - Key prompts for the report: [docs/PROMPTS.md](docs/PROMPTS.md).
-- Final archive (PowerShell, from a clean working tree):
-  ```powershell
-  powershell -File scripts/package.ps1 -GroupName <GroupName> -Report <path-to-report.pdf>
-  ```
