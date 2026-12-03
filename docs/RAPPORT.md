@@ -117,8 +117,8 @@ Points de vigilance documentes :
 
 Les prompts detailles, leurs resultats et les verifications associees sont documentes dans `docs/PROMPTS.md` :
 - **P1 (Paul)** : Implementation du backend HTTP, lecteur `viem@2` et moteur de calcul exact `BigInt` a partir de `GEMINI.md` et `PLAN.md`.
-- **P2 (Paul)** : Resolution propre de la vulnerabilite `npm audit` (`ws` via `overrides`) et correction de compatibilite `.env` / Foundry (`NETWORK_NAME="Anvil Local"`).
-- **P3 (Augustin)** : Suite de tests d'acceptation et revue de securite ayant conduit au durcissement loopback (`127.0.0.1`). *(Prompt exact a verifier/coller par Augustin dans `docs/PROMPTS.md` avant export PDF final.)*
+- **P2 (Maxime)** : Conception du dashboard frontend (`index.html`), separation visuelle on-chain / scenario, stress-tests et gestion de la panne RPC + `Retry`. *(Prompt exact a coller par Maxime dans `docs/PROMPTS.md` avant export PDF final.)*
+- **P3 (Augustin)** : Suite de tests d'acceptation et revue de securite ayant conduit au durcissement loopback (`127.0.0.1`). *(Prompt exact a coller par Augustin dans `docs/PROMPTS.md` avant export PDF final.)*
 
 ---
 
