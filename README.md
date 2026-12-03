@@ -49,15 +49,27 @@ Browser (index.html)  <-- HTTP -->  Node.js API (server.mjs)  <-- JSON-RPC (viem
    ```bash
    anvil --chain-id 31337
    ```
-2. Deploy `contracts/BorrowingPosition.sol` to `http://127.0.0.1:8545` (chain ID `31337`) using Remix (`Custom - External Http Provider`) or Foundry:
-   - Standard classroom position: `collateralQuantity = 2`, `debtCents = 120000` (`$1,200.00`), `thresholdPercent = 80`.
-   - Zero-debt recovery position (optional): `collateralQuantity = 2`, `debtCents = 0`, `thresholdPercent = 80`.
-3. Copy the deployed contract address into `.env` (`CONTRACT_ADDRESS`).
+2. In a second terminal, deploy `contracts/BorrowingPosition.sol` to `http://127.0.0.1:8545` (chain ID `31337`) with Foundry:
+   - Standard classroom position (`2` tokens, `$1,200.00` debt, `80%` threshold):
+     ```bash
+     forge create contracts/BorrowingPosition.sol:BorrowingPosition --rpc-url http://127.0.0.1:8545 --private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80 --broadcast --constructor-args 2 120000 80
+     ```
+   - Zero-debt recovery position (`2` tokens, `$0.00` debt, `80%` threshold, optional):
+     ```bash
+     forge create contracts/BorrowingPosition.sol:BorrowingPosition --rpc-url http://127.0.0.1:8545 --private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80 --broadcast --constructor-args 2 0 80
+     ```
+   *(On a fresh Anvil instance using default account 0, the first deployed contract address is `0x5FbDB2315678afecb367f032d93F642f64180aa3`.)*
+3. Copy the `Deployed to:` contract address into `.env` (`CONTRACT_ADDRESS`).
 4. Start the backend and web interface:
    ```bash
    node --env-file=.env server.mjs
    ```
 5. Open `http://127.0.0.1:3000/` in your browser.
+
+### Restarting after closing the terminals
+Anvil runs in memory, so stopping it clears deployed contracts. To restart later, you do not need to edit `.env` again (the first deployment on a fresh Anvil instance always reuses the same address):
+1. Terminal 1: `anvil --chain-id 31337`
+2. Terminal 2: re-run the `forge create ...` command above, then `node --env-file=.env server.mjs`.
 
 ## 6. Automated Tests
 Run the full automated test suite (no running Anvil node required):
