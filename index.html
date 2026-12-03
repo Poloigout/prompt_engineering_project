@@ -3,27 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Borrowing Risk Dashboard</title>
+  <title>Borrowing Risk Desk</title>
   <style>
     :root {
-      --bg: #0c0d10;
-      --surface: #15171c;
-      --surface-2: #1c1f26;
-      --border: #252932;
-      --border-strong: #323744;
-      --text: #f5f7fa;
-      --muted: #8d95a5;
-      --mint: #7bd896;
-      --mint-bg: rgba(123, 216, 150, 0.14);
-      --gold: #f4d059;
-      --gold-bg: rgba(244, 208, 89, 0.14);
-      --purple: #9d7bf4;
-      --purple-bg: rgba(157, 123, 244, 0.16);
-      --red: #f26d6d;
-      --red-bg: rgba(242, 109, 109, 0.15);
+      --bg: #090b10;
+      --surface: rgba(19, 22, 30, 0.88);
+      --surface-2: rgba(27, 31, 42, 0.92);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f4f7fb;
+      --muted: #8f9bb3;
+      --mint: #2ee59d;
+      --mint-soft: rgba(46, 229, 157, 0.14);
+      --gold: #f5c542;
+      --gold-soft: rgba(245, 197, 66, 0.16);
+      --purple: #8b74ff;
+      --purple-soft: rgba(139, 116, 255, 0.18);
+      --cyan: #38bdf8;
+      --red: #ff5c72;
+      --red-soft: rgba(255, 92, 114, 0.16);
+      --mood-glow: rgba(139, 116, 255, 0.18);
+      --mood-accent: #8b74ff;
       --radius-lg: 22px;
       --radius-md: 14px;
       --radius-pill: 999px;
+    }
+
+    body[data-mood="safe"] {
+      --mood-glow: rgba(46, 229, 157, 0.20);
+      --mood-accent: var(--mint);
+    }
+
+    body[data-mood="boundary"] {
+      --mood-glow: rgba(245, 197, 66, 0.22);
+      --mood-accent: var(--gold);
+    }
+
+    body[data-mood="danger"] {
+      --mood-glow: rgba(255, 92, 114, 0.25);
+      --mood-accent: var(--red);
+    }
+
+    body[data-mood="neutral"] {
+      --mood-glow: rgba(56, 189, 248, 0.16);
+      --mood-accent: var(--cyan);
     }
 
     * {
@@ -32,16 +55,46 @@
 
     body {
       margin: 0;
+      min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
       color: var(--text);
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Brokerage Grid + Dynamic Mood Glow Background */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 12%, var(--mood-glow), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(139, 116, 255, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 95%, var(--mood-glow), transparent 50%);
+      transition: background 0.45s ease;
+      pointer-events: none;
+      z-index: -2;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at 50% 35%, black 35%, transparent 90%);
+      pointer-events: none;
+      z-index: -1;
     }
 
     .app {
-      max-width: 1040px;
-      margin: 28px auto 48px;
+      max-width: 1080px;
+      margin: 24px auto 48px;
       padding: 0 20px;
       display: flex;
       flex-direction: column;
@@ -50,12 +103,16 @@
 
     .card {
       background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 22px 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.3s ease;
     }
 
-    /* Top Header Bar */
+    /* Top Brokerage Bar */
     .topbar {
       display: flex;
       justify-content: space-between;
@@ -74,21 +131,22 @@
     .avatar {
       width: 46px;
       height: 46px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--purple), var(--gold));
-      color: #0c0d10;
-      font-weight: 700;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      color: #090b10;
+      font-weight: 800;
       font-size: 0.95rem;
       display: grid;
       place-items: center;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(139, 116, 255, 0.35);
     }
 
     .identity h1 {
       margin: 0;
-      font-size: 1.2rem;
-      font-weight: 600;
+      font-size: 1.22rem;
+      font-weight: 700;
       letter-spacing: -0.01em;
     }
 
@@ -96,8 +154,8 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-top: 2px;
-      font-size: 0.84rem;
+      margin-top: 3px;
+      font-size: 0.82rem;
       color: var(--muted);
     }
 
@@ -111,16 +169,18 @@
 
     .dot.live {
       background: var(--mint);
+      box-shadow: 0 0 10px var(--mint);
     }
 
     .dot.error {
       background: var(--red);
+      box-shadow: 0 0 10px var(--red);
     }
 
     .top-kpis {
       display: flex;
       align-items: center;
-      gap: 28px;
+      gap: 26px;
       flex-wrap: wrap;
     }
 
@@ -131,14 +191,86 @@
     }
 
     .kpi-label {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
       color: var(--muted);
     }
 
     .kpi-val {
-      font-size: 1.18rem;
-      font-weight: 600;
+      font-size: 1.15rem;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
+    }
+
+    /* Risk Sentiment / Emotion Strip */
+    .mood-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding: 16px 22px;
+      border-left: 4px solid var(--mood-accent);
+    }
+
+    .mood-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mood-pulse {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--mood-accent);
+      box-shadow: 0 0 14px var(--mood-accent);
+      flex-shrink: 0;
+    }
+
+    .mood-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--mood-accent);
+    }
+
+    .mood-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .cushion-wrap {
+      min-width: 240px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .cushion-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cushion-track {
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .cushion-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: var(--mood-accent);
+      transition: width 0.25s ease, background 0.3s ease;
     }
 
     /* Buttons */
@@ -149,15 +281,15 @@
       color: var(--text);
       padding: 9px 16px;
       border-radius: var(--radius-pill);
-      font-size: 0.86rem;
-      font-weight: 500;
+      font-size: 0.84rem;
+      font-weight: 600;
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
     .btn:hover {
-      background: #242833;
-      border-color: #424859;
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.28);
     }
 
     .btn:active {
@@ -165,33 +297,42 @@
     }
 
     .btn-primary {
-      background: var(--text);
-      color: #0c0d10;
-      border-color: var(--text);
-      font-weight: 600;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      color: #090b10;
+      border: none;
+      font-weight: 700;
     }
 
     .btn-primary:hover {
-      background: #e2e6ee;
-      border-color: #e2e6ee;
+      filter: brightness(1.08);
     }
 
     .btn-pill {
-      padding: 7px 14px;
-      font-size: 0.82rem;
+      padding: 6px 13px;
+      font-size: 0.8rem;
     }
 
     .btn-pill.active {
-      background: var(--purple-bg);
+      background: var(--purple-soft);
       border-color: var(--purple);
       color: var(--text);
+    }
+
+    .btn-shock-down {
+      border-color: rgba(255, 92, 114, 0.35);
+      color: #ffb3be;
+    }
+
+    .btn-shock-up {
+      border-color: rgba(46, 229, 157, 0.35);
+      color: #a7f3d0;
     }
 
     /* Alerts */
     .alert {
       padding: 14px 18px;
       border-radius: var(--radius-md);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -200,15 +341,21 @@
     }
 
     .alert-error {
-      background: var(--red-bg);
-      border: 1px solid rgba(242, 109, 109, 0.45);
-      color: #ffd5d5;
+      background: var(--red-soft);
+      border: 1px solid rgba(255, 92, 114, 0.45);
+      color: #ffd5dc;
     }
 
     .alert-info {
       background: var(--surface-2);
       border: 1px solid var(--border-strong);
       color: var(--muted);
+    }
+
+    .alert-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .hidden {
@@ -245,31 +392,31 @@
     .token-icon {
       width: 40px;
       height: 40px;
-      border-radius: 50%;
+      border-radius: 12px;
       display: grid;
       place-items: center;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
       flex-shrink: 0;
     }
 
     .token-icon.gold {
-      background: var(--gold-bg);
+      background: var(--gold-soft);
       color: var(--gold);
-      border: 1px solid rgba(244, 208, 89, 0.4);
+      border: 1px solid rgba(245, 197, 66, 0.4);
     }
 
     .token-icon.purple {
-      background: var(--purple-bg);
-      color: var(--purple);
-      border: 1px solid rgba(157, 123, 244, 0.45);
+      background: var(--purple-soft);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 116, 255, 0.45);
     }
 
     .card-title {
       margin: 0;
       font-size: 1.02rem;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .card-sub {
@@ -278,43 +425,45 @@
     }
 
     .pill-badge {
-      font-size: 0.78rem;
-      font-weight: 600;
+      font-size: 0.76rem;
+      font-weight: 700;
       padding: 5px 12px;
       border-radius: var(--radius-pill);
       background: var(--surface-2);
       border: 1px solid var(--border-strong);
       color: var(--text);
       white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
     .pill-badge.mint {
-      background: var(--mint-bg);
-      border-color: rgba(123, 216, 150, 0.4);
+      background: var(--mint-soft);
+      border-color: rgba(46, 229, 157, 0.45);
       color: var(--mint);
     }
 
     .pill-badge.gold {
-      background: var(--gold-bg);
-      border-color: rgba(244, 208, 89, 0.45);
+      background: var(--gold-soft);
+      border-color: rgba(245, 197, 66, 0.45);
       color: var(--gold);
     }
 
     .pill-badge.red {
-      background: var(--red-bg);
-      border-color: rgba(242, 109, 109, 0.45);
+      background: var(--red-soft);
+      border-color: rgba(255, 92, 114, 0.45);
       color: var(--red);
     }
 
     .pill-badge.purple {
-      background: var(--purple-bg);
-      border-color: rgba(157, 123, 244, 0.45);
-      color: #c7b4ff;
+      background: var(--purple-soft);
+      border-color: rgba(139, 116, 255, 0.45);
+      color: #c4b5fd;
     }
 
     .big-figure {
-      font-size: 1.85rem;
-      font-weight: 600;
+      font-size: 1.9rem;
+      font-weight: 700;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
       margin-bottom: 16px;
@@ -337,7 +486,7 @@
 
     .meta-list dd {
       margin: 0;
-      font-weight: 500;
+      font-weight: 600;
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
@@ -372,26 +521,26 @@
     .input-group {
       display: flex;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .price-field {
       flex: 1;
       display: flex;
       align-items: center;
-      background: var(--surface-2);
+      background: rgba(9, 11, 16, 0.65);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-pill);
       padding: 0 16px;
     }
 
     .price-field:focus-within {
-      border-color: var(--purple);
+      border-color: var(--mood-accent);
     }
 
     .price-prefix {
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 700;
       margin-right: 6px;
     }
 
@@ -401,39 +550,46 @@
       border: none;
       color: var(--text);
       font-size: 1.05rem;
-      font-weight: 600;
+      font-weight: 700;
       padding: 10px 0;
       outline: none;
       font-variant-numeric: tabular-nums;
     }
 
-    .slider-wrap {
-      margin: 14px 0 16px;
-    }
-
-    .slider-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.78rem;
+    .control-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
       color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--purple);
-      cursor: pointer;
+      margin: 10px 0 6px;
     }
 
     .presets {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
+    }
+
+    .slider-wrap {
+      margin: 14px 0 10px;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--mood-accent);
+      cursor: pointer;
     }
 
     .helper-note {
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--muted);
       margin: 8px 0 0;
     }
@@ -443,7 +599,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     @media (max-width: 640px) {
@@ -460,23 +616,22 @@
     }
 
     .metric-tile-label {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       margin-bottom: 6px;
     }
 
     .metric-tile-value {
-      font-size: 1.35rem;
-      font-weight: 600;
+      font-size: 1.38rem;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
 
     .chart-box {
-      background: #101216;
+      background: rgba(9, 11, 16, 0.72);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 16px;
-      position: relative;
     }
 
     .chart-header {
@@ -484,7 +639,7 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
       flex-wrap: wrap;
       gap: 8px;
@@ -524,14 +679,14 @@
     }
   </style>
 </head>
-<body>
+<body data-mood="neutral">
   <main class="app">
-    <!-- Top Banking / Blockchain Header -->
+    <!-- Top Brokerage / Blockchain Header -->
     <header class="card topbar">
       <div class="identity">
         <div class="avatar" aria-hidden="true">BR</div>
         <div>
-          <h1>Borrowing Risk</h1>
+          <h1>Borrowing Risk Desk</h1>
           <div class="identity-sub">
             <span id="connDot" class="dot"></span>
             <span id="connText">Connecting to node...</span>
@@ -559,12 +714,35 @@
     <!-- Network / Loading Alerts -->
     <div id="rpcAlert" class="alert alert-error hidden" role="alert" aria-live="assertive">
       <span id="rpcAlertText">Position unavailable. Check that the backend API and local Anvil node are running.</span>
-      <button id="retryBtn" class="btn btn-pill" type="button">Retry</button>
+      <div class="alert-actions">
+        <button id="retryBtn" class="btn btn-pill" type="button">Retry</button>
+        <button id="demoBtn" class="btn btn-pill" type="button">Preview Demo Snapshot</button>
+      </div>
     </div>
 
     <div id="loadingBanner" class="alert alert-info hidden" aria-live="polite">
       <span>Reading on-chain position snapshot...</span>
     </div>
+
+    <!-- Brokerage Risk Sentiment / Emotion Strip -->
+    <section class="card mood-strip" aria-live="polite">
+      <div class="mood-left">
+        <div class="mood-pulse" aria-hidden="true"></div>
+        <div>
+          <div class="mood-title" id="moodTitle">Standby</div>
+          <div class="mood-desc" id="moodDesc">Load an on-chain position and enter a hypothetical price to gauge margin sentiment.</div>
+        </div>
+      </div>
+      <div class="cushion-wrap">
+        <div class="cushion-labels">
+          <span>Margin Cushion</span>
+          <span id="cushionText">--</span>
+        </div>
+        <div class="cushion-track">
+          <div id="cushionFill" class="cushion-fill"></div>
+        </div>
+      </div>
+    </section>
 
     <!-- Middle 2-Column Cards -->
     <div class="grid-2">
@@ -600,7 +778,7 @@
         </dl>
       </section>
 
-      <!-- Right: User Scenario -->
+      <!-- Right: Brokerage Price Simulator -->
       <section class="card" aria-labelledby="scenario-heading">
         <div class="card-head">
           <div class="card-brand">
@@ -622,6 +800,7 @@
             <button class="btn btn-primary" type="submit">Evaluate</button>
           </div>
 
+          <div class="control-label">Quick Reference Prices</div>
           <div class="presets" aria-label="Quick scenario prices">
             <button type="button" class="btn btn-pill preset-btn" data-price="900.00">$900.00</button>
             <button type="button" class="btn btn-pill preset-btn" data-price="750.00">$750.00</button>
@@ -629,10 +808,18 @@
             <button type="button" class="btn btn-pill preset-btn" data-price="600.00">$600.00</button>
           </div>
 
+          <div class="control-label">Market Shock Stress-Test</div>
+          <div class="presets" aria-label="Relative market shocks">
+            <button type="button" class="btn btn-pill btn-shock-down shock-btn" data-pct="-10">-10%</button>
+            <button type="button" class="btn btn-pill btn-shock-down shock-btn" data-pct="-5">-5%</button>
+            <button type="button" class="btn btn-pill btn-shock-up shock-btn" data-pct="5">+5%</button>
+            <button type="button" class="btn btn-pill btn-shock-up shock-btn" data-pct="10">+10%</button>
+          </div>
+
           <div class="slider-wrap">
             <div class="slider-labels">
               <span>$400</span>
-              <span>Drag to simulate price</span>
+              <span>Drag to simulate market move</span>
               <span>$1,100</span>
             </div>
             <input id="priceSlider" type="range" min="400" max="1100" step="1" value="750" aria-label="Simulate collateral price">
@@ -680,10 +867,11 @@
 
       <div class="chart-box">
         <div class="chart-header">
-          <span>Health factor across scenario prices (click any bar to test)</span>
+          <span>Liquidation stress curve (click any bar to simulate that price)</span>
           <div class="chart-legend">
-            <span class="legend-item"><span class="swatch" style="background:var(--gold)"></span>Above / At boundary</span>
-            <span class="legend-item"><span class="swatch" style="background:var(--purple)"></span>Selected price</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--mint)"></span>Safe</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--gold)"></span>Near boundary</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--purple)"></span>Selected</span>
             <span class="legend-item"><span class="swatch" style="background:var(--red)"></span>Below threshold</span>
           </div>
         </div>
@@ -695,6 +883,7 @@
   <script type="module">
     const reloadBtn = document.querySelector('#reloadBtn');
     const retryBtn = document.querySelector('#retryBtn');
+    const demoBtn = document.querySelector('#demoBtn');
     const clearBtn = document.querySelector('#clearBtn');
     const copyAddrBtn = document.querySelector('#copyAddrBtn');
 
@@ -703,6 +892,11 @@
     const rpcAlert = document.querySelector('#rpcAlert');
     const rpcAlertText = document.querySelector('#rpcAlertText');
     const loadingBanner = document.querySelector('#loadingBanner');
+
+    const moodTitle = document.querySelector('#moodTitle');
+    const moodDesc = document.querySelector('#moodDesc');
+    const cushionText = document.querySelector('#cushionText');
+    const cushionFill = document.querySelector('#cushionFill');
 
     const kpiCollateral = document.querySelector('#kpiCollateral');
     const kpiDebt = document.querySelector('#kpiDebt');
@@ -754,6 +948,14 @@
       return cents > 0n ? cents : null;
     }
 
+    function setMood(mood, title, desc, cushionPct, cushionLabel) {
+      document.body.setAttribute('data-mood', mood);
+      moodTitle.textContent = title;
+      moodDesc.textContent = desc;
+      cushionText.textContent = cushionLabel;
+      cushionFill.style.width = `${Math.max(0, Math.min(100, cushionPct))}%`;
+    }
+
     function computeLocalRisk(snapshot, priceCents) {
       const quantity = BigInt(snapshot.collateralQuantity);
       const debtCents = BigInt(snapshot.debtCents);
@@ -798,6 +1000,7 @@
       metricHealth.textContent = '--';
       metricBoundary.textContent = '--';
       kpiBoundary.textContent = '--';
+      setMood('neutral', 'Standby', message, 0, '--');
       renderChart(null, null);
     }
 
@@ -825,23 +1028,49 @@
         metricHealth.textContent = '--';
         metricBoundary.textContent = '--';
         kpiBoundary.textContent = '--';
+        setMood('neutral', 'Calm - Debt Free', 'Zero debt recorded on-chain. No liquidation exposure.', 100, 'No debt');
         renderChart(currentSnapshot, priceNumber);
         return;
       }
 
-      const badgeClass =
-        result.status === 'Above threshold'
-          ? 'mint'
-          : result.status === 'At boundary'
-            ? 'gold'
-            : 'red';
+      const boundary = result.liquidationPriceUsd;
+      const diffPct = ((priceNumber - boundary) / boundary) * 100;
+      const barPct = Math.max(4, Math.min(100, ((priceNumber / boundary) - 0.5) * 100));
 
-      statusBadge.className = `pill-badge ${badgeClass}`;
+      if (result.status === 'Above threshold') {
+        statusBadge.className = 'pill-badge mint';
+        setMood(
+          'safe',
+          'Confident - Safe Margin',
+          `Collateral price sits ${diffPct.toFixed(2)}% above liquidation boundary (${formatUsd(boundary)}).`,
+          barPct,
+          `+${diffPct.toFixed(2)}% buffer`
+        );
+      } else if (result.status === 'At boundary') {
+        statusBadge.className = 'pill-badge gold';
+        setMood(
+          'boundary',
+          'Tension - At Liquidation Boundary',
+          `Exact threshold reached at ${formatUsd(boundary)}. Any further drop triggers liquidation risk.`,
+          50,
+          '0.00% buffer'
+        );
+      } else {
+        statusBadge.className = 'pill-badge red';
+        setMood(
+          'danger',
+          'Alert - Below Liquidation Threshold',
+          `Position is ${Math.abs(diffPct).toFixed(2)}% below the ${formatUsd(boundary)} boundary. Margin call zone.`,
+          Math.max(6, barPct * 0.4),
+          `${diffPct.toFixed(2)}% deficit`
+        );
+      }
+
       statusBadge.textContent = result.status;
       statusSub.textContent = `Scenario ${formatUsd(priceNumber)} on block ${currentSnapshot.block} | Exact check before rounding`;
       metricHealth.textContent = result.healthFactor;
-      metricBoundary.textContent = formatUsd(result.liquidationPriceUsd);
-      kpiBoundary.textContent = formatUsd(result.liquidationPriceUsd);
+      metricBoundary.textContent = formatUsd(boundary);
+      kpiBoundary.textContent = formatUsd(boundary);
 
       renderChart(currentSnapshot, priceNumber);
     }
@@ -853,7 +1082,7 @@
         txt.setAttribute('x', '460');
         txt.setAttribute('y', '110');
         txt.setAttribute('text-anchor', 'middle');
-        txt.setAttribute('fill', '#8d95a5');
+        txt.setAttribute('fill', '#8f9bb3');
         txt.setAttribute('font-size', '13');
         txt.textContent = snapshot ? 'No debt recorded: liquidation chart not applicable.' : 'Load a position to view the liquidation stress curve.';
         riskChart.appendChild(txt);
@@ -884,38 +1113,35 @@
       const usableWidth = 920 - leftPad - rightPad;
       const barWidth = 14;
 
-      // Dashed 1.00 boundary line
       const yOne = chartBottom - (1 / maxHf) * chartHeight;
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
       line.setAttribute('x1', String(leftPad - 8));
       line.setAttribute('x2', String(920 - rightPad));
       line.setAttribute('y1', String(yOne));
       line.setAttribute('y2', String(yOne));
-      line.setAttribute('stroke', '#3a3f4d');
+      line.setAttribute('stroke', '#3c4357');
       line.setAttribute('stroke-dasharray', '5 5');
       riskChart.appendChild(line);
 
-      // Mint pill on the left for boundary price
       const pill = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
       pill.setAttribute('x', '6');
       pill.setAttribute('y', String(yOne - 12));
       pill.setAttribute('width', '62');
       pill.setAttribute('height', '24');
       pill.setAttribute('rx', '12');
-      pill.setAttribute('fill', '#7bd896');
+      pill.setAttribute('fill', '#f5c542');
       riskChart.appendChild(pill);
 
       const pillTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
       pillTxt.setAttribute('x', '37');
       pillTxt.setAttribute('y', String(yOne + 4));
       pillTxt.setAttribute('text-anchor', 'middle');
-      pillTxt.setAttribute('fill', '#0c0d10');
+      pillTxt.setAttribute('fill', '#090b10');
       pillTxt.setAttribute('font-size', '11');
-      pillTxt.setAttribute('font-weight', '700');
+      pillTxt.setAttribute('font-weight', '800');
       pillTxt.textContent = `$${Math.round(boundary)}`;
       riskChart.appendChild(pillTxt);
 
-      // Find closest bar to activePrice
       let closestIdx = -1;
       if (activePrice !== null) {
         let bestDist = Infinity;
@@ -945,10 +1171,13 @@
         rect.setAttribute('height', String(h));
         rect.setAttribute('rx', '7');
 
-        let fill = p < boundary ? '#f26d6d' : '#f4d059';
-        if (idx === closestIdx) fill = '#9d7bf4';
+        let fill = '#2ee59d';
+        if (p < boundary) fill = '#ff5c72';
+        else if (p <= boundary * 1.08) fill = '#f5c542';
+        if (idx === closestIdx) fill = '#8b74ff';
+
         rect.setAttribute('fill', fill);
-        rect.setAttribute('opacity', idx === closestIdx ? '1' : '0.82');
+        rect.setAttribute('opacity', idx === closestIdx ? '1' : '0.84');
 
         const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
         title.textContent = `${formatUsd(p)} -> Health Factor ${hf.toFixed(2)}`;
@@ -968,12 +1197,35 @@
           lbl.setAttribute('x', String(x + barWidth / 2));
           lbl.setAttribute('y', '200');
           lbl.setAttribute('text-anchor', 'middle');
-          lbl.setAttribute('fill', '#8d95a5');
+          lbl.setAttribute('fill', '#8f9bb3');
           lbl.setAttribute('font-size', '11');
           lbl.textContent = `$${Math.round(p)}`;
           riskChart.appendChild(lbl);
         }
       });
+    }
+
+    function hydratePosition(snapshot, isDemo = false) {
+      currentSnapshot = snapshot;
+      const debtUsd = Number(BigInt(snapshot.debtCents)) / 100;
+      const qtyStr = `${snapshot.collateralQuantity} Tokens`;
+
+      connDot.className = 'dot live';
+      connText.textContent = isDemo
+        ? `Demo Preview (${snapshot.network})`
+        : `${snapshot.network} (Chain ${snapshot.chainId})`;
+
+      kpiCollateral.textContent = qtyStr;
+      kpiDebt.textContent = formatUsd(debtUsd);
+      thresholdPill.textContent = `${snapshot.thresholdPercent}% Threshold`;
+      posHeadline.textContent = qtyStr;
+      metaNetwork.textContent = `${snapshot.network} (${snapshot.chainId})`;
+      metaBlock.textContent = `#${snapshot.block}`;
+      metaAddress.textContent = shortAddress(snapshot.address);
+      metaAddress.title = snapshot.address;
+      posDebt.textContent = formatUsd(debtUsd);
+      scenarioBlockPill.textContent = `Block #${snapshot.block}`;
+      copyAddrBtn.classList.remove('hidden');
     }
 
     async function evaluateScenario() {
@@ -995,7 +1247,6 @@
 
       const priceNumber = Number(priceCents) / 100;
 
-      // Prefer Paul's POST /api/risk on the same snapshot; fall back to exact local BigInt calculation
       try {
         const res = await fetch('/api/risk', {
           method: 'POST',
@@ -1042,7 +1293,7 @@
         }
         const data = await response.json();
 
-        currentSnapshot = {
+        hydratePosition({
           network: data.network ?? 'Anvil Local',
           chainId: data.chainId,
           address: data.address,
@@ -1050,32 +1301,12 @@
           collateralQuantity: String(data.collateralQuantity),
           debtCents: String(data.debtCents),
           thresholdPercent: String(data.thresholdPercent)
-        };
+        }, false);
 
-        const debtUsd = Number(BigInt(currentSnapshot.debtCents)) / 100;
-        const qtyStr = `${currentSnapshot.collateralQuantity} Tokens`;
-
-        connDot.className = 'dot live';
-        connText.textContent = `${currentSnapshot.network} (Chain ${currentSnapshot.chainId})`;
-
-        kpiCollateral.textContent = qtyStr;
-        kpiDebt.textContent = formatUsd(debtUsd);
-        thresholdPill.textContent = `${currentSnapshot.thresholdPercent}% Threshold`;
-        posHeadline.textContent = qtyStr;
-        metaNetwork.textContent = `${currentSnapshot.network} (${currentSnapshot.chainId})`;
-        metaBlock.textContent = `#${currentSnapshot.block}`;
-        metaAddress.textContent = shortAddress(currentSnapshot.address);
-        metaAddress.title = currentSnapshot.address;
-        posDebt.textContent = formatUsd(debtUsd);
-        scenarioBlockPill.textContent = `Block #${currentSnapshot.block}`;
-        copyAddrBtn.classList.remove('hidden');
-
-        if (priceInput.value.trim() !== '') {
-          await evaluateScenario();
-        } else {
+        if (priceInput.value.trim() === '') {
           priceInput.value = '750.00';
-          await evaluateScenario();
         }
+        await evaluateScenario();
       } catch {
         currentSnapshot = null;
         connDot.className = 'dot error';
@@ -1091,6 +1322,22 @@
 
     reloadBtn.addEventListener('click', loadPosition);
     retryBtn.addEventListener('click', loadPosition);
+
+    demoBtn.addEventListener('click', () => {
+      rpcAlert.classList.add('hidden');
+      hydratePosition({
+        network: 'Anvil Local',
+        chainId: 31337,
+        address: '0x5FbDB2315678afecb367f032d93F642f64180aa3',
+        block: '1',
+        collateralQuantity: '2',
+        debtCents: '120000',
+        thresholdPercent: '80'
+      }, true);
+      priceInput.value = '750.00';
+      priceSlider.value = '750';
+      evaluateScenario();
+    });
 
     clearBtn.addEventListener('click', () => {
       priceInput.value = '';
@@ -1126,6 +1373,19 @@
         priceInput.value = button.dataset.price;
         const num = Number(button.dataset.price);
         if (num >= 400 && num <= 1100) priceSlider.value = String(Math.round(num));
+        evaluateScenario();
+      });
+    });
+
+    document.querySelectorAll('.shock-btn').forEach((button) => {
+      button.addEventListener('click', () => {
+        const base = parsePriceToCents(priceInput.value) !== null
+          ? Number(parsePriceToCents(priceInput.value)) / 100
+          : 750;
+        const pct = Number(button.dataset.pct);
+        const shocked = Math.max(0.01, base * (1 + pct / 100));
+        priceInput.value = shocked.toFixed(2);
+        priceSlider.value = String(Math.min(1100, Math.max(400, Math.round(shocked))));
         evaluateScenario();
       });
     });
