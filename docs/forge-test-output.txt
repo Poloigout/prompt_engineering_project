@@ -1,0 +1,13 @@
+Compiler run successful!
+
+Ran 7 tests for test/BorrowingPosition.t.sol:BorrowingPositionTest
+[PASS] test_AcceptsThresholdBounds() (gas: 325977)
+[PASS] test_MainPosition() (gas: 165994)
+[PASS] test_RecoveryPositionZeroDebt() (gas: 165910)
+[PASS] test_RevertWhenCollateralIsZero() (gas: 100473)
+[PASS] test_RevertWhenThresholdAbove100() (gas: 100582)
+[PASS] test_RevertWhenThresholdIsZero() (gas: 100537)
+[PASS] test_SevenTokensPosition() (gas: 165928)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 2.95ms (11.66ms CPU time)
+
+Ran 1 test suite in 11.74ms (2.95ms CPU time): 7 tests passed, 0 failed, 0 skipped (7 total tests)
