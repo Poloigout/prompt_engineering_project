@@ -67,6 +67,20 @@ function hasExplicitPositionParams(source) {
 }
 
 /**
+ * Listen on the loopback interface unless HOST explicitly says otherwise, so the
+ * unauthenticated API is not reachable from other machines on the network.
+ */
+export function startServer(server, { port = 3000, host = '127.0.0.1' } = {}) {
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, host, () => {
+      server.removeListener('error', reject);
+      resolve(server.address());
+    });
+  });
+}
+
+/**
  * Create the HTTP server for the Borrowing Risk Dashboard.
  * Accepts an injectable readPosition dependency to simplify testing.
  */
@@ -213,8 +227,9 @@ const isMainModule =
 
 if (isMainModule) {
   const port = Number(process.env.PORT || 3000);
-  const server = createAppServer();
-  server.listen(port, () => {
-    console.log(`Borrowing Risk Dashboard server listening on http://127.0.0.1:${port}`);
+  const { address } = await startServer(createAppServer(), {
+    port,
+    host: process.env.HOST || undefined
   });
+  console.log(`Borrowing Risk Dashboard server listening on http://${address}:${port}`);
 }

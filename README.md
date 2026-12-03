@@ -21,14 +21,16 @@ Browser (index.html)  <-- HTTP -->  Node.js API (server.mjs)  <-- JSON-RPC (viem
 - **Fixed block snapshot**: Changing the scenario price keeps the collateral quantity, debt, threshold, and source block fixed.
 
 ## 3. Prerequisites
-- **Node.js 24 LTS** (`node --version` >= 22) and **npm**
-- **Foundry** (`anvil` and `cast`) for running the local EVM node
+- **Git**, **Node.js 24 LTS** (`node --version` >= 22) and **npm**
+- **Foundry** (`anvil`, `forge`, `cast`) for the local EVM node, deployment and contract tests
 - **Remix IDE** (or `forge` / `cast`) to compile and deploy `BorrowingPosition.sol`
 
 ## 4. Installation and Configuration
-1. Install dependencies:
+1. Clone with the `forge-std` submodule, then install the locked dependencies:
    ```bash
-   npm install
+   git clone --recurse-submodules https://github.com/Poloigout/prompt_engineering_project.git
+   cd prompt_engineering_project
+   npm ci
    ```
 2. Create your local `.env` file from `.env.example`:
    ```bash
@@ -37,12 +39,15 @@ Browser (index.html)  <-- HTTP -->  Node.js API (server.mjs)  <-- JSON-RPC (viem
 3. Edit `.env` and set `CONTRACT_ADDRESS` after deploying the contract on Anvil:
    ```env
    PORT=3000
+   HOST=127.0.0.1
    RPC_URL=http://127.0.0.1:8545
    CHAIN_ID=31337
    NETWORK_NAME="Anvil Local"
    CONTRACT_ADDRESS=0xREPLACE_WITH_DEPLOYED_CONTRACT_ADDRESS
    ```
-   Never commit `.env`, private keys, or `node_modules/`.
+   Never commit `.env`, private keys, or `node_modules/`. The server listens on `127.0.0.1` by default; the API has no authentication, so do not change `HOST` on a shared network.
+
+   The private key used below is the public Anvil test key (account 0). Never use it on a real network.
 
 ## 5. Run Locally
 1. Start the local EVM node (leave this terminal open):
@@ -72,9 +77,20 @@ Anvil runs in memory, so stopping it clears deployed contracts. To restart later
 2. Terminal 2: re-run the `forge create ...` command above, then `node --env-file=.env server.mjs`.
 
 ## 6. Automated Tests
-Run the full automated test suite (no running Anvil node required):
+Run the full Node.js test suite (no running Anvil node required, a mock RPC node is used):
 ```bash
 node --test
+```
+
+| File | Scope |
+|---|---|
+| `tests/risk.test.mjs` | Pure risk engine: acceptance criteria and edge cases |
+| `tests/api.test.mjs` | HTTP API with the real viem reader: acceptance criteria, RPC outage and recovery, loopback binding |
+| `tests/backend.test.mjs` | Backend unit and integration tests |
+
+Contract tests (Foundry):
+```bash
+forge test
 ```
 
 ### Key Acceptance Checks Covered
@@ -90,3 +106,11 @@ node --test
 - `GET /api/position` : Reads `chainId`, `blockNumber` (`cacheTime: 0`), and `position()` pinned to that block.
 - `GET /api/risk?price=<usd>` : Reads the on-chain position and computes the risk for `<usd>`.
 - `POST /api/risk` : Computes the risk for `{ price, block, collateralQuantity, debtCents, thresholdPercent }` on a fixed snapshot without extra RPC calls.
+
+## 8. Security Review and Packaging
+- AI-assisted security review: [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md).
+- Key prompts for the report: [docs/PROMPTS.md](docs/PROMPTS.md).
+- Final archive (PowerShell, from a clean working tree):
+  ```powershell
+  powershell -File scripts/package.ps1 -GroupName <GroupName> -Report <path-to-report.pdf>
+  ```
